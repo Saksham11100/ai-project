@@ -6,7 +6,7 @@ class Environment:
     def __init__(self, width=20, height=20, obstacle_ratio=0.15, seed=None):
         self.width = width
         self.height = height
-        self.rng = random.Random(seed)   
+        self.rng = random.Random(seed)
         self.grid = [[EMPTY] * width for _ in range(height)]
         self._place_obstacles(obstacle_ratio)
         self.safe_zone = (width - 2, height - 2)
