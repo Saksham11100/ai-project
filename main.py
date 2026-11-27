@@ -1,5 +1,6 @@
 from environment import Environment, WALL, SAFE
 from agents import JohnConnor, T800, T1000
+from simulation import Simulation
 
 def place_agent(agent_class, env, occupied):
     """Pick a free cell that no other agent is standing on."""
@@ -30,11 +31,21 @@ def main():
     john = place_agent(JohnConnor, env, occupied)
     t800 = place_agent(T800, env, occupied)
     t1000 = place_agent(T1000, env, occupied)
-    agents = [john, t800, t1000]
 
-    print_grid(env, agents)
-    for a in agents:
-        print(f"{a.name}: pos={a.pos}, health={a.health}, state={a.state}")
+    sim = Simulation(env, john, t800, t1000, max_steps=100)
+    print("Start:")
+    print_grid(env, sim.agents)
+
+    while not sim.is_finished():
+        sim.step()
+        print(f"\nStep {sim.step_count}: "
+              f"John={john.state} {john.pos} | "
+              f"T-800={t800.state} {t800.pos} | "
+              f"T-1000={t1000.state} {t1000.pos}")
+        if sim.step_count % 10 == 0:
+            print_grid(env, sim.agents)
+
+    print(f"\nFinished after {sim.step_count} steps. John is {john.state}.")
 
 if __name__ == "__main__":
     main()
