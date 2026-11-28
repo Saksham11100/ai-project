@@ -35,9 +35,10 @@ class Agent:
         return other.alive and self.distance_to(other) <= self.vision_range
 
     def step_towards(self, env, target_pos, blocked):
-        """Take one BFS step towards a target cell. Returns True if moved."""
+        """Take one BFS step towards a target cell. Returns True if moved.
+        Agents never move into a cell another agent occupies."""
         path = bfs_path(env, self.pos, target_pos, blocked)
-        if path:
+        if path and path[0] not in blocked:
             self.move_to(*path[0])
             return True
         return False
