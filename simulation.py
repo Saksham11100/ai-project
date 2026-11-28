@@ -1,5 +1,5 @@
 class Simulation:
-    def __init__(self, env, john, t800, t1000, max_steps=100):
+    def __init__(self, env, john, t800, t1000, max_steps=200):
         self.env = env
         self.john = john
         self.t800 = t800
@@ -7,16 +7,48 @@ class Simulation:
         self.agents = [john, t800, t1000]
         self.max_steps = max_steps
         self.step_count = 0
+        self.result = None       
+        self.events = []         
 
     def other_positions(self, agent):
         return {a.pos for a in self.agents if a is not agent and a.alive}
 
     def is_finished(self):
-        return self.john.state == "SAFE" or self.step_count >= self.max_steps
+        return self.result is not None
+
+    def log(self, message):
+        self.events.append(f"Step {self.step_count}: {message}")
 
     def step(self):
-        """One simulation step: every living agent perceives, decides and acts."""
+        """One step: perceive, decide and act, then resolve interactions."""
         self.step_count += 1
         for agent in self.agents:
             if agent.alive:
                 agent.update(self.env, self)
+        self.resolve_interactions()
+        self.check_termination()
+
+    def resolve_interactions(self):
+        john, t800, t1000 = self.john, self.t800, self.t1000
+
+        if t1000.alive:
+            if (john.alive and john.pos != self.env.safe_zone
+                    and t1000.distance_to(john) == 1):
+                john.take_damage(t1000.damage)
+                self.log(f"T-1000 hits John (-{t1000.damage}), John health {john.health}")
+
+            if t800.alive and t1000.distance_to(t800) == 1:
+                t1000.take_damage(t800.damage)
+                self.log(f"T-800 hits T-1000 (-{t800.damage}), T-1000 health {t1000.health}")
+                t800.take_damage(t1000.damage // 2)
+                self.log(f"T-1000 hits T-800 (-{t1000.damage // 2}), T-800 health {t800.health}")
+
+    def check_termination(self):
+        if not self.john.alive:
+            self.result = "JOHN_ELIMINATED"
+        elif self.john.pos == self.env.safe_zone:
+            self.result = "JOHN_SAFE"
+        elif not self.t1000.alive:
+            self.result = "T1000_ELIMINATED"
+        elif self.step_count >= self.max_steps:
+            self.result = "TIME_LIMIT"
