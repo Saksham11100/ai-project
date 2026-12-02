@@ -103,6 +103,7 @@ class T800(Agent):
 class T1000(Agent):
     def __init__(self, x, y):
         super().__init__("T-1000", x, y, health=200, symbol="T")
+        self.speed = 1.25
         self.state = "SEARCH"            
         self.vision_range = 8
         self.damage = 20
