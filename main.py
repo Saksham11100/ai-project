@@ -65,6 +65,8 @@ def main():
     print(f"\nResult: {sim.result} after {sim.step_count} steps")
     print(f"John hp={john.health}, T-800 hp={t800.health}, T-1000 hp={t1000.health}")
     print_grid(env, sim.agents)
+    steps_path, summary_path = save_run_log(sim, seed)
+    print(f"\nLogs saved: {steps_path}, {summary_path}")
 
 
 if __name__ == "__main__":

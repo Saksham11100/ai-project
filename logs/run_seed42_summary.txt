@@ -1,0 +1,12 @@
+Seed: 42
+Result: JOHN_ELIMINATED after 24 steps
+John Connor: hp=0, steps_taken=24
+T-800: hp=150, steps_taken=22
+T-1000: hp=200, steps_taken=29
+
+Events:
+  Step 20: T-1000 hits John (-20), John health 80
+  Step 21: T-1000 hits John (-20), John health 60
+  Step 22: T-1000 hits John (-20), John health 40
+  Step 23: T-1000 hits John (-20), John health 20
+  Step 24: T-1000 hits John (-20), John health 0
