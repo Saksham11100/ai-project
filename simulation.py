@@ -20,11 +20,15 @@ class Simulation:
         self.events.append(f"Step {self.step_count}: {message}")
 
     def step(self):
-        """One step: perceive, decide and act, then resolve interactions."""
+        """One step: perceive, decide and act (speed-aware), then resolve interactions."""
         self.step_count += 1
         for agent in self.agents:
-            if agent.alive:
-                agent.update(self.env, self)
+            agent.move_budget += agent.speed
+            actions = int(agent.move_budget)
+            agent.move_budget -= actions
+            for _ in range(actions):
+                if agent.alive:
+                    agent.update(self.env, self)
         self.resolve_interactions()
         self.check_termination()
 
