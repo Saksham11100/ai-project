@@ -38,7 +38,8 @@ def print_grid(env, agents):
 
 
 def main():
-    env = Environment(seed=42)
+    seed = 42
+    env = Environment(seed=seed)
     occupied = set()
     john = place_agent(JohnConnor, env, occupied, anchor=env.safe_zone, min_dist=20)
     t800 = place_agent(T800, env, occupied, anchor=john.pos, max_dist=6)
