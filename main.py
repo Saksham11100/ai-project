@@ -1,6 +1,7 @@
 from environment import Environment, WALL, SAFE
 from agents import JohnConnor, T800, T1000
 from simulation import Simulation
+from logger import save_run_log
 
 
 def dist(a, b):
