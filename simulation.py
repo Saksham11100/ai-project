@@ -32,6 +32,9 @@ class Simulation:
                     agent.update(self.env, self)
         self.resolve_interactions()
         self.check_termination()
+        self.history.append([self.step_count] + [
+            value for a in self.agents for value in (a.x, a.y, a.state, a.health)
+        ])
         
 
     def resolve_interactions(self):
