@@ -8,7 +8,8 @@ class Simulation:
         self.max_steps = max_steps
         self.step_count = 0
         self.result = None       
-        self.events = []         
+        self.events = []     
+        self.history = []         
 
     def other_positions(self, agent):
         return {a.pos for a in self.agents if a is not agent and a.alive}
@@ -31,6 +32,7 @@ class Simulation:
                     agent.update(self.env, self)
         self.resolve_interactions()
         self.check_termination()
+        
 
     def resolve_interactions(self):
         john, t800, t1000 = self.john, self.t800, self.t1000
