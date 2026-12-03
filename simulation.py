@@ -53,13 +53,25 @@ class Simulation:
             if (john.alive and john.pos != self.env.safe_zone
                     and t1000.distance_to(john) == 1):
                 john.take_damage(t1000.damage)
+                self.stats["john_damage_taken"] += t1000.damage
+                self.stats["t1000_john_hits"] += 1
                 self.log(f"T-1000 hits John (-{t1000.damage}), John health {john.health}")
 
             if t800.alive and t1000.distance_to(t800) == 1:
                 t1000.take_damage(t800.damage)
+                self.stats["t1000_damage_taken"] += t800.damage
+                self.stats["t800_t1000_fights"] += 1
+                if self.stats["first_t800_intervention"] is None:
+                    self.stats["first_t800_intervention"] = self.step_count
                 self.log(f"T-800 hits T-1000 (-{t800.damage}), T-1000 health {t1000.health}")
-                t800.take_damage(t1000.damage // 2)
-                self.log(f"T-1000 hits T-800 (-{t1000.damage // 2}), T-800 health {t800.health}")
+                counter = t1000.damage // 2
+                t800.take_damage(counter)
+                self.stats["t800_damage_taken"] += counter
+                self.log(f"T-1000 hits T-800 (-{counter}), T-800 health {t800.health}")
+
+        if (self.stats["first_t1000_sighting"] is None and t1000.alive
+                and t1000.can_see(john)):
+            self.stats["first_t1000_sighting"] = self.step_count
 
     def check_termination(self):
         if not self.john.alive:
