@@ -18,7 +18,10 @@ class Simulation:
             "t800_t1000_fights": 0,
             "first_t1000_sighting": None,    
             "first_t800_intervention": None,
-        }       
+        }
+        self.last_snapshot = None
+        self.stalled_steps = 0
+              
 
     def other_positions(self, agent):
         return {a.pos for a in self.agents if a is not agent and a.alive}
@@ -74,11 +77,20 @@ class Simulation:
             self.stats["first_t1000_sighting"] = self.step_count
 
     def check_termination(self):
+        snapshot = tuple((a.pos, a.health) for a in self.agents if a.alive)
+        if snapshot == self.last_snapshot:
+            self.stalled_steps += 1
+        else:
+            self.stalled_steps = 0
+        self.last_snapshot = snapshot
+
         if not self.john.alive:
             self.result = "JOHN_ELIMINATED"
         elif self.john.pos == self.env.safe_zone:
             self.result = "JOHN_SAFE"
         elif not self.t1000.alive:
             self.result = "T1000_ELIMINATED"
+        elif self.stalled_steps >= 10:
+            self.result = "STALEMATE"
         elif self.step_count >= self.max_steps:
             self.result = "TIME_LIMIT"

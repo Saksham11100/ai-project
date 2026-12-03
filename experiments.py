@@ -31,5 +31,5 @@ if __name__ == "__main__":
     avg_fights = sum(st["t800_t1000_fights"] for _, _, st in results) / len(results)
     print(f"runs={len(results)} john_safe={counts['JOHN_SAFE']} "
           f"john_caught={counts['JOHN_ELIMINATED']} t1000_dead={counts['T1000_ELIMINATED']} "
-          f"timeout={counts['TIME_LIMIT']} avg_steps={avg_steps:.1f} "
-          f"avg_john_damage={avg_john_dmg:.1f} avg_fights={avg_fights:.1f}")
+          f"stalemate={counts['STALEMATE']} timeout={counts['TIME_LIMIT']} "
+          f"avg_steps={avg_steps:.1f} avg_john_damage={avg_john_dmg:.1f} avg_fights={avg_fights:.1f}")
