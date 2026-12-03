@@ -1,6 +1,7 @@
 import csv
 import os
 
+
 def save_run_log(sim, seed, folder="logs"):
     """Save a per-step CSV and an events/result summary for one run."""
     os.makedirs(folder, exist_ok=True)
@@ -21,6 +22,11 @@ def save_run_log(sim, seed, folder="logs"):
         f.write(f"Result: {sim.result} after {sim.step_count} steps\n")
         for a in sim.agents:
             f.write(f"{a.name}: hp={a.health}, steps_taken={a.steps_taken}\n")
+
+        f.write("\nStats:\n")
+        for key, value in sim.stats.items():
+            f.write(f"  {key}: {value}\n")
+
         f.write("\nEvents:\n")
         for event in sim.events:
             f.write(f"  {event}\n")
