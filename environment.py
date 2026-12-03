@@ -1,9 +1,11 @@
 import random
 
 EMPTY, WALL, SAFE = 0, 1, 2
+HAZARD, MUD = "hazard", "mud"
+HAZARD_DAMAGE = 5
 
 class Environment:
-    def __init__(self, width=20, height=20, obstacle_ratio=0.15, seed=None):
+    def __init__(self, width=20, height=20, obstacle_ratio=0.15, seed=None, terrain=False):
         self.width = width
         self.height = height
         self.rng = random.Random(seed)
@@ -11,6 +13,9 @@ class Environment:
         self._place_obstacles(obstacle_ratio)
         self.safe_zone = (width - 2, height - 2)
         self.grid[self.safe_zone[1]][self.safe_zone[0]] = SAFE
+        self.terrain = {}                      
+        if terrain:
+            self._place_terrain(seed)
 
     def _place_obstacles(self, ratio):
         for y in range(self.height):
