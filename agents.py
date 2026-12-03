@@ -13,6 +13,7 @@ class Agent:
         self.vision_range = 5
         self.speed = 1.0
         self.move_budget = 0.0
+        self.stunned = 0          
 
     @property
     def pos(self):
