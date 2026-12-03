@@ -90,15 +90,36 @@ class T800(Agent):
 
     def update(self, env, world):
         blocked = world.other_positions(self)
+        john, t1000 = world.john, world.t1000
 
-        if self.can_see(world.t1000):
-            self.state = "PURSUE_T1000"
-            self.step_towards(env, world.t1000.pos, blocked)
-        elif self.distance_to(world.john) > 2:
+        if self.can_see(t1000) or john.can_see(t1000):
+            # Threat detected: choose an interception point instead of tail-chasing
+            self.state = "INTERCEPT"
+            target = self._interception_point(env, john, t1000)
+            if target == self.pos:
+                self.state = "PROTECT"      # already blocking, hold position
+            else:
+                self.step_towards(env, target, blocked)
+        elif self.distance_to(john) > 2:
             self.state = "FOLLOW_JOHN"
-            self.step_towards(env, world.john.pos, blocked)
+            self.step_towards(env, john.pos, blocked)
         else:
-            self.state = "PROTECT"      
+            self.state = "PROTECT"
+
+    def _interception_point(self, env, john, t1000):
+        """Pick the walkable cell next to John on the line towards the T-1000,
+        so the T-800 stands between John and the threat."""
+        dx = (t1000.x > john.x) - (t1000.x < john.x)
+        dy = (t1000.y > john.y) - (t1000.y < john.y)
+        candidates = [
+            (john.x + dx, john.y + dy),
+            (john.x + dx, john.y),
+            (john.x, john.y + dy),
+        ]
+        for cell in candidates:
+            if cell != john.pos and env.is_walkable(*cell):
+                return cell
+        return john.pos
 
 class T1000(Agent):
     def __init__(self, x, y):
