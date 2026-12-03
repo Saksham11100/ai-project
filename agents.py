@@ -137,17 +137,24 @@ class T1000(Agent):
         if self.can_see(john):
             self.last_seen_john = john.pos
             if self.distance_to(john) == 1:
-                self.state = "ATTACK"   
-            else:
+                self.state = "ATTACK"
+            elif self.step_towards(env, john.pos, blocked):
                 self.state = "PURSUE"
-                self.step_towards(env, john.pos, blocked)
+            else:
+                self.state = "BREAK_THROUGH"
+                self._break_through(env, john, blocked)
         else:
             self.state = "SEARCH"
             if self.last_seen_john == self.pos:
-                self.last_seen_john = None       
+                self.last_seen_john = None
             if self.last_seen_john:
                 self.step_towards(env, self.last_seen_john, blocked)
             else:
                 options = [n for n in env.neighbours(*self.pos) if n not in blocked]
                 if options:
                     self.move_to(*env.rng.choice(options))
+
+    def _break_through(self, env, john, blocked):
+        path = bfs_path(env, self.pos, john.pos)    
+        if path and path[0] not in blocked:
+            self.move_to(*path[0])                   
