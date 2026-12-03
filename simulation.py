@@ -9,7 +9,16 @@ class Simulation:
         self.step_count = 0
         self.result = None       
         self.events = []     
-        self.history = []         
+        self.history = []  
+        self.stats = {
+            "john_damage_taken": 0,
+            "t800_damage_taken": 0,
+            "t1000_damage_taken": 0,
+            "t1000_john_hits": 0,
+            "t800_t1000_fights": 0,
+            "first_t1000_sighting": None,    
+            "first_t800_intervention": None,
+        }       
 
     def other_positions(self, agent):
         return {a.pos for a in self.agents if a is not agent and a.alive}
