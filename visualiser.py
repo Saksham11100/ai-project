@@ -12,7 +12,7 @@ EMPTY_COLOUR = "#f5f6fa"
 
 
 def build_simulation(seed):
-    env = Environment(seed=seed)
+    env = Environment(seed=seed, terrain=True)
     occupied = set()
     john = place_agent(JohnConnor, env, occupied, anchor=env.safe_zone, min_dist=20)
     t800 = place_agent(T800, env, occupied, anchor=john.pos, max_dist=6)
@@ -62,6 +62,11 @@ class Visualiser:
                     colour = WALL_COLOUR
                 elif cell == SAFE:
                     colour = SAFE_COLOUR
+                terr = env.terrain.get((x, y))
+                if terr == "hazard":
+                    colour = "#f39c12"
+                elif terr == "mud":
+                    colour = "#b08d57"
                 self.canvas.create_rectangle(x0, y0, x0 + CELL, y0 + CELL,
                                              fill=colour, outline="#dcdde1")
                 if cell == SAFE:

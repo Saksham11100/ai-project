@@ -5,8 +5,8 @@ from simulation import Simulation
 from main import place_agent
 
 
-def run_once(seed, t1000_speed=1.25):
-    env = Environment(seed=seed)
+def run_once(seed, t1000_speed=1.25, terrain=False):
+    env = Environment(seed=seed, terrain=terrain)
     occupied = set()
     john = place_agent(JohnConnor, env, occupied, anchor=env.safe_zone, min_dist=20)
     t800 = place_agent(T800, env, occupied, anchor=john.pos, max_dist=6)
@@ -18,18 +18,23 @@ def run_once(seed, t1000_speed=1.25):
     return sim.result, sim.step_count, sim.stats
 
 
-if __name__ == "__main__":
+def summarise(label, terrain):
     results = []
     for seed in range(1, 21):
         try:
-            results.append(run_once(seed))
+            results.append(run_once(seed, terrain=terrain))
         except RuntimeError:
             pass
+    n = len(results)
     counts = Counter(r for r, _, _ in results)
-    avg_steps = sum(s for _, s, _ in results) / len(results)
-    avg_john_dmg = sum(st["john_damage_taken"] for _, _, st in results) / len(results)
-    avg_fights = sum(st["t800_t1000_fights"] for _, _, st in results) / len(results)
-    print(f"runs={len(results)} john_safe={counts['JOHN_SAFE']} "
-          f"john_caught={counts['JOHN_ELIMINATED']} t1000_dead={counts['T1000_ELIMINATED']} "
-          f"stalemate={counts['STALEMATE']} timeout={counts['TIME_LIMIT']} "
-          f"avg_steps={avg_steps:.1f} avg_john_damage={avg_john_dmg:.1f} avg_fights={avg_fights:.1f}")
+    avg = lambda f: sum(f(st, s) for _, s, st in results) / n
+    print(f"{label:<26} runs={n} safe={counts['JOHN_SAFE']} caught={counts['JOHN_ELIMINATED']} "
+          f"t1000_dead={counts['T1000_ELIMINATED']} stalemate={counts['STALEMATE']} "
+          f"timeout={counts['TIME_LIMIT']} steps={avg(lambda st, s: s):.1f} "
+          f"john_dmg={avg(lambda st, s: st['john_damage_taken']):.1f} "
+          f"hazard_dmg={avg(lambda st, s: st['hazard_damage_total']):.1f}")
+
+
+if __name__ == "__main__":
+    summarise("A: no terrain", terrain=False)
+    summarise("B: terrain, agents ignore", terrain=True)
