@@ -1,6 +1,7 @@
-from pathfinding import bfs_path
+from pathfinding import bfs_path, weighted_path
 
 class Agent:
+    terrain_aware = False     
     def __init__(self, name, x, y, health, symbol):
         self.name = name
         self.x = x
@@ -38,9 +39,12 @@ class Agent:
         return other.alive and self.distance_to(other) <= self.vision_range
 
     def step_towards(self, env, target_pos, blocked):
-        """Take one BFS step towards a target cell. Returns True if moved.
-        Agents never move into a cell another agent occupies."""
-        path = bfs_path(env, self.pos, target_pos, blocked)
+        """One step towards a target. Terrain-aware agents use cost-weighted
+        paths; otherwise plain BFS. Never moves into an occupied cell."""
+        if Agent.terrain_aware and env.terrain:
+            path = weighted_path(env, self.pos, target_pos, blocked)
+        else:
+            path = bfs_path(env, self.pos, target_pos, blocked)
         if path and path[0] not in blocked:
             self.move_to(*path[0])
             return True
