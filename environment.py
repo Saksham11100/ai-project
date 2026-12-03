@@ -42,3 +42,26 @@ class Environment:
             y = self.rng.randrange(self.height)
             if self.grid[y][x] == EMPTY:
                 return x, y
+
+    def _place_terrain(self, seed, hazard_ratio=0.05, mud_ratio=0.08):
+        """Scatter hazards and mud on empty cells, using a separate random
+        stream so walls and agent spawns for a given seed are unchanged."""
+        rng = random.Random(None if seed is None else seed + 1000)
+        for y in range(self.height):
+            for x in range(self.width):
+                if self.grid[y][x] != EMPTY:
+                    continue
+                r = rng.random()
+                if r < hazard_ratio:
+                    self.terrain[(x, y)] = HAZARD
+                elif r < hazard_ratio + mud_ratio:
+                    self.terrain[(x, y)] = MUD
+
+    def move_cost(self, x, y):
+        """Cost of entering a cell, used by weighted pathfinding."""
+        t = self.terrain.get((x, y))
+        if t == HAZARD:
+            return 8
+        if t == MUD:
+            return 3
+        return 1
