@@ -34,6 +34,11 @@ def summarise(label, terrain):
           f"timeout={counts['TIME_LIMIT']} steps={avg(lambda st, s: s):.1f} "
           f"john_dmg={avg(lambda st, s: st['john_damage_taken']):.1f} "
           f"hazard_dmg={avg(lambda st, s: st['hazard_damage_total']):.1f}")
+    
+    print(f"{'':<26} hazard dmg by agent: "
+          f"john={avg(lambda st, s: st['hazard_damage_john']):.1f} "
+          f"t800={avg(lambda st, s: st['hazard_damage_t800']):.1f} "
+          f"t1000={avg(lambda st, s: st['hazard_damage_t1000']):.1f}")
 
 
 if __name__ == "__main__":

@@ -22,6 +22,8 @@ class Simulation:
             "first_t800_intervention": None,
             "hazard_damage_total": 0,
             "hazard_damage_john": 0,
+            "hazard_damage_t800": 0,
+            "hazard_damage_t1000": 0,
         }
         self.last_snapshot = None
         self.stalled_steps = 0
@@ -67,6 +69,10 @@ class Simulation:
                 self.stats["hazard_damage_total"] += HAZARD_DAMAGE
                 if agent is self.john:
                     self.stats["hazard_damage_john"] += HAZARD_DAMAGE
+                if agent is self.t800:
+                    self.stats["hazard_damage_t800"] += HAZARD_DAMAGE
+                elif agent is self.t1000:
+                    self.stats["hazard_damage_t1000"] += HAZARD_DAMAGE
                 self.log(f"{agent.name} burned by hazard (-{HAZARD_DAMAGE}), "
                          f"health {agent.health}")
         
