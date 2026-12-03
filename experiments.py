@@ -3,6 +3,7 @@ from environment import Environment
 from agents import JohnConnor, T800, T1000
 from simulation import Simulation
 from main import place_agent
+from agents import Agent, JohnConnor, T800, T1000
 
 
 def run_once(seed, t1000_speed=1.25, terrain=False):
@@ -36,5 +37,8 @@ def summarise(label, terrain):
 
 
 if __name__ == "__main__":
+    Agent.terrain_aware = False
     summarise("A: no terrain", terrain=False)
     summarise("B: terrain, agents ignore", terrain=True)
+    Agent.terrain_aware = True
+    summarise("C: terrain, agents avoid", terrain=True)
