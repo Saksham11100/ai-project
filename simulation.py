@@ -1,3 +1,5 @@
+from environment import HAZARD, MUD, HAZARD_DAMAGE
+
 class Simulation:
     def __init__(self, env, john, t800, t1000, max_steps=200):
         self.env = env
@@ -18,6 +20,8 @@ class Simulation:
             "t800_t1000_fights": 0,
             "first_t1000_sighting": None,    
             "first_t800_intervention": None,
+            "hazard_damage_total": 0,
+            "hazard_damage_john": 0,
         }
         self.last_snapshot = None
         self.stalled_steps = 0
@@ -33,20 +37,38 @@ class Simulation:
         self.events.append(f"Step {self.step_count}: {message}")
 
     def step(self):
-        """One step: perceive, decide and act (speed-aware), then resolve interactions."""
+        """One step: perceive, decide, act (speed- and terrain-aware), then resolve."""
         self.step_count += 1
         for agent in self.agents:
             agent.move_budget += agent.speed
             actions = int(agent.move_budget)
             agent.move_budget -= actions
             for _ in range(actions):
-                if agent.alive:
-                    agent.update(self.env, self)
+                if not agent.alive:
+                    break
+                if agent.stunned > 0:         
+                    agent.stunned -= 1
+                    continue
+                before = agent.pos
+                agent.update(self.env, self)
+                if agent.pos != before and self.env.terrain.get(agent.pos) == MUD:
+                    agent.stunned = 1
+        self.apply_hazards()
         self.resolve_interactions()
         self.check_termination()
         self.history.append([self.step_count] + [
             value for a in self.agents for value in (a.x, a.y, a.state, a.health)
         ])
+
+    def apply_hazards(self):
+        for agent in self.agents:
+            if agent.alive and self.env.terrain.get(agent.pos) == HAZARD:
+                agent.take_damage(HAZARD_DAMAGE)
+                self.stats["hazard_damage_total"] += HAZARD_DAMAGE
+                if agent is self.john:
+                    self.stats["hazard_damage_john"] += HAZARD_DAMAGE
+                self.log(f"{agent.name} burned by hazard (-{HAZARD_DAMAGE}), "
+                         f"health {agent.health}")
         
 
     def resolve_interactions(self):
