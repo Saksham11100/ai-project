@@ -5,7 +5,7 @@ from simulation import Simulation
 from main import place_agent
 
 
-def run_once(seed, t1000_speed=1.0):
+def run_once(seed, t1000_speed=1.25):
     env = Environment(seed=seed)
     occupied = set()
     john = place_agent(JohnConnor, env, occupied, anchor=env.safe_zone, min_dist=20)
@@ -15,21 +15,21 @@ def run_once(seed, t1000_speed=1.0):
     sim = Simulation(env, john, t800, t1000, max_steps=200)
     while not sim.is_finished():
         sim.step()
-    return sim.result, sim.step_count
+    return sim.result, sim.step_count, sim.stats
 
 
 if __name__ == "__main__":
-    seeds = range(1, 21)
-    for speed in (1.0, 1.25, 1.5, 2.0):
-        results = []
-        for seed in seeds:
-            try:
-                results.append(run_once(seed, speed))
-            except RuntimeError:
-                pass          
-        counts = Counter(r for r, _ in results)
-        avg = sum(s for _, s in results) / len(results) if results else 0
-        print(f"T-1000 speed {speed:<5} runs={len(results):<3} "
-              f"john_safe={counts['JOHN_SAFE']:<3} john_caught={counts['JOHN_ELIMINATED']:<3} "
-              f"t1000_dead={counts['T1000_ELIMINATED']:<3} timeout={counts['TIME_LIMIT']:<3} "
-              f"avg_steps={avg:.1f}")
+    results = []
+    for seed in range(1, 21):
+        try:
+            results.append(run_once(seed))
+        except RuntimeError:
+            pass
+    counts = Counter(r for r, _, _ in results)
+    avg_steps = sum(s for _, s, _ in results) / len(results)
+    avg_john_dmg = sum(st["john_damage_taken"] for _, _, st in results) / len(results)
+    avg_fights = sum(st["t800_t1000_fights"] for _, _, st in results) / len(results)
+    print(f"runs={len(results)} john_safe={counts['JOHN_SAFE']} "
+          f"john_caught={counts['JOHN_ELIMINATED']} t1000_dead={counts['T1000_ELIMINATED']} "
+          f"timeout={counts['TIME_LIMIT']} avg_steps={avg_steps:.1f} "
+          f"avg_john_damage={avg_john_dmg:.1f} avg_fights={avg_fights:.1f}")
