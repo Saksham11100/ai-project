@@ -43,7 +43,12 @@ def summarise(label, terrain):
 
 if __name__ == "__main__":
     Agent.terrain_aware = False
+    JohnConnor.smart_flee = False
     summarise("A: no terrain", terrain=False)
     summarise("B: terrain, agents ignore", terrain=True)
     Agent.terrain_aware = True
     summarise("C: terrain, agents avoid", terrain=True)
+    JohnConnor.smart_flee = True
+    summarise("D: C + smart flee", terrain=True)
+    Agent.terrain_aware = False
+    summarise("E: no terrain + smart flee", terrain=False)
