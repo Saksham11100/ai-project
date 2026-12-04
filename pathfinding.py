@@ -61,3 +61,16 @@ def weighted_path(env, start, goal, blocked=None):
         cell = came_from[cell]
     path.reverse()
     return path
+
+def distance_map(env, source, blocked=None):
+    """Path distance (in steps) from source to every reachable cell (flood fill)."""
+    blocked = blocked or set()
+    dist = {source: 0}
+    queue = deque([source])
+    while queue:
+        current = queue.popleft()
+        for nxt in env.neighbours(*current):
+            if nxt not in dist and nxt not in blocked:
+                dist[nxt] = dist[current] + 1
+                queue.append(nxt)
+    return dist
