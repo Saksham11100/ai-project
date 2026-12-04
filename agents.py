@@ -1,4 +1,5 @@
 from pathfinding import bfs_path, weighted_path
+from pathfinding import bfs_path, weighted_path, distance_map
 
 class Agent:
     terrain_aware = False     
@@ -54,6 +55,7 @@ class Agent:
         raise NotImplementedError
 
 class JohnConnor(Agent):
+    smart_flee = False
     def __init__(self, x, y):
         super().__init__("John Connor", x, y, health=100, symbol="J")
         self.state = "MOVE_TO_SAFE"     
@@ -68,7 +70,10 @@ class JohnConnor(Agent):
 
         if self.can_see(world.t1000):
             self.state = "FLEE"
-            self._flee(env, world.t1000, blocked)
+            if JohnConnor.smart_flee:
+                self._smart_flee(env, world, blocked)
+            else:
+                self._flee(env, world.t1000, blocked)
         else:
             self.state = "MOVE_TO_SAFE"
             self.step_towards(env, env.safe_zone, blocked)
@@ -76,6 +81,31 @@ class JohnConnor(Agent):
     def _flee(self, env, threat, blocked):
         """Evade: choose the neighbouring cell furthest from the threat."""
         options = [self.pos] + [n for n in env.neighbours(*self.pos) if n not in blocked]
+
+    def _smart_flee(self, env, world, blocked):
+        """Score each reachable cell: path distance from the threat, path distance
+        to safety, dead ends, terrain, and closeness to the T-800."""
+        threat, guardian = world.t1000, world.t800
+        threat_map = distance_map(env, threat.pos)
+        safe_map = distance_map(env, env.safe_zone)
+        options = [self.pos] + [n for n in env.neighbours(*self.pos) if n not in blocked]
+
+        def score(cell):
+            d_threat = min(threat_map.get(cell, 15), 15)
+            d_safe = safe_map.get(cell, 40)
+            exits = sum(1 for n in env.neighbours(*cell) if n not in blocked)
+            s = 2.0 * d_threat - 1.0 * d_safe
+            if exits <= 1:
+                s -= 8                                   
+            if Agent.terrain_aware:
+                s -= env.move_cost(*cell) - 1            
+            if guardian.alive:
+                s -= 0.5 * (abs(cell[0] - guardian.x) + abs(cell[1] - guardian.y))
+            return s
+
+        best = max(options, key=score)
+        if best != self.pos:
+            self.move_to(*best)
 
         def score(cell):
             dist_threat = abs(cell[0] - threat.x) + abs(cell[1] - threat.y)
