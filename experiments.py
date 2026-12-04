@@ -1,9 +1,8 @@
 from collections import Counter
 from environment import Environment
-from agents import JohnConnor, T800, T1000
+from agents import Agent, JohnConnor, T800, T1000
 from simulation import Simulation
 from main import place_agent
-from agents import Agent, JohnConnor, T800, T1000
 
 
 def run_once(seed, t1000_speed=1.25, terrain=False):
@@ -19,9 +18,9 @@ def run_once(seed, t1000_speed=1.25, terrain=False):
     return sim.result, sim.step_count, sim.stats
 
 
-def summarise(label, terrain):
+def summarise(label, terrain, seeds=range(1, 21)):
     results = []
-    for seed in range(1, 21):
+    for seed in seeds:
         try:
             results.append(run_once(seed, terrain=terrain))
         except RuntimeError:
@@ -34,7 +33,6 @@ def summarise(label, terrain):
           f"timeout={counts['TIME_LIMIT']} steps={avg(lambda st, s: s):.1f} "
           f"john_dmg={avg(lambda st, s: st['john_damage_taken']):.1f} "
           f"hazard_dmg={avg(lambda st, s: st['hazard_damage_total']):.1f}")
-    
     print(f"{'':<26} hazard dmg by agent: "
           f"john={avg(lambda st, s: st['hazard_damage_john']):.1f} "
           f"t800={avg(lambda st, s: st['hazard_damage_t800']):.1f} "
@@ -42,13 +40,9 @@ def summarise(label, terrain):
 
 
 if __name__ == "__main__":
+    SEEDS = range(21, 71)          
     Agent.terrain_aware = False
     JohnConnor.smart_flee = False
-    summarise("A: no terrain", terrain=False)
-    summarise("B: terrain, agents ignore", terrain=True)
-    Agent.terrain_aware = True
-    summarise("C: terrain, agents avoid", terrain=True)
+    summarise("old flee, no terrain", False, SEEDS)
     JohnConnor.smart_flee = True
-    summarise("D: C + smart flee", terrain=True)
-    Agent.terrain_aware = False
-    summarise("E: no terrain + smart flee", terrain=False)
+    summarise("smart flee, no terrain", False, SEEDS)
