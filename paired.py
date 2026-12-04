@@ -14,4 +14,5 @@ for seed in range(21, 71):
     key = ("both safe" if old and new else "only smart safe" if new
            else "only old safe" if old else "neither")
     counts[key] += 1
-print(counts)
+    if key == "only old safe":
+        print("old flee wins on seed", seed)
