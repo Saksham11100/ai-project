@@ -82,6 +82,19 @@ class JohnConnor(Agent):
         """Evade: choose the neighbouring cell furthest from the threat."""
         options = [self.pos] + [n for n in env.neighbours(*self.pos) if n not in blocked]
 
+    def _flee(self, env, threat, blocked):
+        """Original flee: choose the neighbouring cell furthest from the threat."""
+        options = [self.pos] + [n for n in env.neighbours(*self.pos) if n not in blocked]
+
+        def score(cell):
+            dist_threat = abs(cell[0] - threat.x) + abs(cell[1] - threat.y)
+            dist_safe = abs(cell[0] - env.safe_zone[0]) + abs(cell[1] - env.safe_zone[1])
+            return (dist_threat, -dist_safe)
+
+        best = max(options, key=score)
+        if best != self.pos:
+            self.move_to(*best)
+
     def _smart_flee(self, env, world, blocked):
         """Score each reachable cell: path distance from the threat, path distance
         to safety, dead ends, terrain, and closeness to the T-800."""
@@ -102,15 +115,6 @@ class JohnConnor(Agent):
             if guardian.alive:
                 s -= 0.5 * (abs(cell[0] - guardian.x) + abs(cell[1] - guardian.y))
             return s
-
-        best = max(options, key=score)
-        if best != self.pos:
-            self.move_to(*best)
-
-        def score(cell):
-            dist_threat = abs(cell[0] - threat.x) + abs(cell[1] - threat.y)
-            dist_safe = abs(cell[0] - env.safe_zone[0]) + abs(cell[1] - env.safe_zone[1])
-            return (dist_threat, -dist_safe)   
 
         best = max(options, key=score)
         if best != self.pos:
