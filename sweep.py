@@ -23,7 +23,7 @@ CHOSEN = None
 
 if __name__ == "__main__":
     print("Development set (seeds 1-70), no terrain")
-    for w in (1.0, 1.5, 2.0, 2.5, 3.0, 4.0):
+    for w in (0.0, 0.25, 0.5, 0.75, 1.0, 1.25):
         ran, safe, caught = evaluate(w, range(1, 71))
         print(f"  w_safe={w:<4} runs={ran} safe={safe} caught={caught}")
 
