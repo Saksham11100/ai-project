@@ -56,6 +56,10 @@ class Agent:
 
 class JohnConnor(Agent):
     smart_flee = False
+    w_threat = 2.0
+    w_safe = 1.0
+    w_dead_end = 8
+    w_guard = 0.5
     def __init__(self, x, y):
         super().__init__("John Connor", x, y, health=100, symbol="J")
         self.state = "MOVE_TO_SAFE"     
@@ -107,13 +111,13 @@ class JohnConnor(Agent):
             d_threat = min(threat_map.get(cell, 15), 15)
             d_safe = safe_map.get(cell, 40)
             exits = sum(1 for n in env.neighbours(*cell) if n not in blocked)
-            s = 2.0 * d_threat - 1.0 * d_safe
+            s = JohnConnor.w_threat * d_threat - JohnConnor.w_safe * d_safe
             if exits <= 1:
-                s -= 8                                   
+                s -= JohnConnor.w_dead_end
             if Agent.terrain_aware:
-                s -= env.move_cost(*cell) - 1            
+                s -= env.move_cost(*cell) - 1
             if guardian.alive:
-                s -= 0.5 * (abs(cell[0] - guardian.x) + abs(cell[1] - guardian.y))
+                s -= JohnConnor.w_guard * (abs(cell[0] - guardian.x) + abs(cell[1] - guardian.y))
             return s
 
         best = max(options, key=score)
