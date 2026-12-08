@@ -12,6 +12,7 @@ def reset_config():
     JohnConnor.sprint_policy = "none"
     JohnConnor.sprint_speed = 2.0
     JohnConnor.stamina_max = 10.0
+    T1000.search_policy = "wander"
 
 
 def open_world():
@@ -78,6 +79,7 @@ class TestAgents(unittest.TestCase):
     def setUp(self):
         reset_config()
 
+
     def test_health_never_below_zero(self):
         a = T800(0, 0)
         a.take_damage(10_000)
@@ -111,6 +113,28 @@ class TestAgents(unittest.TestCase):
         self.assertTrue(john.sprinting)
         self.assertEqual(john.speed, JohnConnor.sprint_speed)
         self.assertEqual(john.stamina, start - JohnConnor.sprint_cost)
+
+    def test_prediction_projects_john_towards_safe_zone(self):
+        env = open_world()                       
+        john, t800, t1000 = JohnConnor(0, 0), T800(4, 4), T1000(4, 0)
+        sim = Simulation(env, john, t800, t1000)
+        t1000.last_seen_john = (0, 0)
+        t1000.last_seen_step = 0
+        sim.step_count = 4                       
+        target = t1000._predicted_position(env, sim)
+        self.assertEqual(abs(target[0]) + abs(target[1]), 5)
+
+    def test_predict_policy_uses_predict_state_when_sight_lost(self):
+        env = open_world()
+        T1000.search_policy = "predict"
+        john, t800, t1000 = JohnConnor(0, 0), T800(0, 4), T1000(4, 4)
+        t1000.vision_range = 1                   
+        t1000.last_seen_john = (0, 0)
+        t1000.last_seen_step = 0
+        sim = Simulation(env, john, t800, t1000)
+        sim.step_count = 2
+        t1000.update(env, sim)
+        self.assertEqual(t1000.state, "PREDICT")
 
 
 class TestSimulation(unittest.TestCase):

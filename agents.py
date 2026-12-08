@@ -207,6 +207,9 @@ class T800(Agent):
 
 
 class T1000(Agent):
+    search_policy = "wander"      
+    predict_speed = 1.25          
+
     def __init__(self, x, y):
         super().__init__("T-1000", x, y, health=200, symbol="T")
         self.speed = 1.25
@@ -214,13 +217,20 @@ class T1000(Agent):
         self.vision_range = 8
         self.damage = 20
         self.last_seen_john = None
+        self.last_seen_step = None
+        self.lost_sight = False
 
     def update(self, env, world):
         blocked = world.other_positions(self)
         john = world.john
 
         if self.can_see(john):
+            if self.lost_sight:
+                world.stats["t1000_reacquisitions"] = (
+                    world.stats.get("t1000_reacquisitions", 0) + 1)
+                self.lost_sight = False
             self.last_seen_john = john.pos
+            self.last_seen_step = world.step_count
             if self.distance_to(john) == 1:
                 self.state = "ATTACK"
             elif self.step_towards(env, john.pos, blocked):
@@ -229,15 +239,39 @@ class T1000(Agent):
                 self.state = "BREAK_THROUGH"
                 self._break_through(env, john, blocked)
         else:
-            self.state = "SEARCH"
-            if self.last_seen_john == self.pos:
-                self.last_seen_john = None
-            if self.last_seen_john:
-                self.step_towards(env, self.last_seen_john, blocked)
+            if self.last_seen_step is not None:
+                self.lost_sight = True
+            if T1000.search_policy == "predict" and self.last_seen_john is not None:
+                self.state = "PREDICT"
+                world.stats["t1000_predict_actions"] = (
+                    world.stats.get("t1000_predict_actions", 0) + 1)
+                self.step_towards(env, self._predicted_position(env, world), blocked)
             else:
-                options = [n for n in env.neighbours(*self.pos) if n not in blocked]
-                if options:
-                    self.move_to(*env.rng.choice(options))
+                self.state = "SEARCH"
+                if self.last_seen_john == self.pos:
+                    self.last_seen_john = None
+                if self.last_seen_john:
+                    self.step_towards(env, self.last_seen_john, blocked)
+                else:
+                    options = [n for n in env.neighbours(*self.pos) if n not in blocked]
+                    if options:
+                        self.move_to(*env.rng.choice(options))
+
+    def _predicted_position(self, env, world):
+        """Project John along his shortest route to the safe zone, advancing him
+        by the time since he was last seen (at an assumed speed)."""
+        route = bfs_path(env, self.last_seen_john, env.safe_zone) or []
+        if not route:
+            return env.safe_zone
+        elapsed = world.step_count - self.last_seen_step
+        advance = int(elapsed * T1000.predict_speed)
+        if advance <= 0:
+            target = self.last_seen_john
+        else:
+            target = route[min(advance, len(route)) - 1]
+        if target == self.pos:
+            target = env.safe_zone           
+        return target
 
     def _break_through(self, env, john, blocked):
         path = bfs_path(env, self.pos, john.pos)
