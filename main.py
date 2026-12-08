@@ -1,7 +1,14 @@
 from environment import Environment, WALL, SAFE
-from agents import JohnConnor, T800, T1000
+from agents import Agent, JohnConnor, T800, T1000
 from simulation import Simulation
 from logger import save_run_log
+
+SEED = 42
+SMART_FLEE = True
+SPRINT_POLICY = "close"      
+SPRINT_SPEED = 1.5
+STAMINA_MAX = 5
+USE_TERRAIN = False
 
 
 def dist(a, b):
@@ -38,21 +45,28 @@ def print_grid(env, agents):
 
 
 def main():
-    seed = 42
-    env = Environment(seed=seed)
+    Agent.terrain_aware = USE_TERRAIN
+    JohnConnor.smart_flee = SMART_FLEE
+    JohnConnor.sprint_policy = SPRINT_POLICY
+    JohnConnor.sprint_speed = SPRINT_SPEED
+    JohnConnor.stamina_max = STAMINA_MAX
+
+    env = Environment(seed=SEED, terrain=USE_TERRAIN)
     occupied = set()
     john = place_agent(JohnConnor, env, occupied, anchor=env.safe_zone, min_dist=20)
     t800 = place_agent(T800, env, occupied, anchor=john.pos, max_dist=6)
     t1000 = place_agent(T1000, env, occupied, anchor=john.pos, min_dist=6, max_dist=12)
 
     sim = Simulation(env, john, t800, t1000, max_steps=200)
+    print(f"Config: seed={SEED} smart_flee={SMART_FLEE} sprint={SPRINT_POLICY} "
+          f"speed={SPRINT_SPEED} stamina={STAMINA_MAX} terrain={USE_TERRAIN}")
     print("Start:")
     print_grid(env, sim.agents)
 
     while not sim.is_finished():
         sim.step()
         print(f"Step {sim.step_count}: "
-              f"John={john.state} {john.pos} hp={john.health} | "
+              f"John={john.state} {john.pos} hp={john.health} stamina={john.stamina:.1f} | "
               f"T-800={t800.state} {t800.pos} hp={t800.health} | "
               f"T-1000={t1000.state} {t1000.pos} hp={t1000.health}")
         if sim.step_count % 20 == 0:
@@ -65,8 +79,9 @@ def main():
     print(f"\nResult: {sim.result} after {sim.step_count} steps")
     print(f"John hp={john.health}, T-800 hp={t800.health}, T-1000 hp={t1000.health}")
     print_grid(env, sim.agents)
-    steps_path, summary_path = save_run_log(sim, seed)
-    print(f"\nLogs saved: {steps_path}, {summary_path}")
+
+    paths = save_run_log(sim, SEED)
+    print("\nLogs saved:", ", ".join(paths))
 
 
 if __name__ == "__main__":

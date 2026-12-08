@@ -11,7 +11,9 @@ class Simulation:
         self.step_count = 0
         self.result = None       
         self.events = []     
-        self.history = []  
+        self.history = [] 
+        self.decisions = []      
+        self.prev_states = {a.name: a.state for a in self.agents} 
         self.stats = {
             "john_damage_taken": 0,
             "t800_damage_taken": 0,
@@ -60,9 +62,20 @@ class Simulation:
         self.apply_hazards()
         self.resolve_interactions()
         self.check_termination()
+        self.record_decisions()
         self.history.append([self.step_count] + [
             value for a in self.agents for value in (a.x, a.y, a.state, a.health)
-        ])
+        ] + [round(self.john.stamina, 1), int(self.john.sprinting)])
+
+    def record_decisions(self):
+        """Log each behaviour change with the situation that preceded it."""
+        gap = self.john.distance_to(self.t1000)
+        for a in self.agents:
+            if a.state != self.prev_states[a.name]:
+                self.decisions.append([self.step_count, a.name, self.prev_states[a.name],
+                                       a.state, gap, self.john.health,
+                                       round(self.john.stamina, 1)])
+                self.prev_states[a.name] = a.state
 
     def apply_hazards(self):
         for agent in self.agents:
