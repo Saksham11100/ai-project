@@ -12,6 +12,7 @@ class Simulation:
         self.result = None       
         self.events = []     
         self.history = [] 
+        self.perceptions = []    
         self.decisions = []      
         self.prev_states = {a.name: a.state for a in self.agents} 
         self.stats = {
@@ -27,6 +28,8 @@ class Simulation:
             "hazard_damage_t800": 0,
             "hazard_damage_t1000": 0,
             "john_sprint_steps": 0,
+            "mud_stuns_total": 0,
+            "mud_stuns_john": 0,
         }
         self.last_snapshot = None
         self.stalled_steps = 0
@@ -44,6 +47,7 @@ class Simulation:
     def step(self):
         """One step: perceive, decide, act (speed- and terrain-aware), then resolve."""
         self.step_count += 1
+        self.record_perceptions()
         for agent in self.agents:
             agent.prepare_step(self)
             agent.move_budget += agent.speed
@@ -59,6 +63,9 @@ class Simulation:
                 agent.update(self.env, self)
                 if agent.pos != before and self.env.terrain.get(agent.pos) == MUD:
                     agent.stunned = 1
+                    self.stats["mud_stuns_total"] += 1
+                    if agent is self.john:
+                        self.stats["mud_stuns_john"] += 1
         self.apply_hazards()
         self.resolve_interactions()
         self.check_termination()
@@ -66,6 +73,15 @@ class Simulation:
         self.history.append([self.step_count] + [
             value for a in self.agents for value in (a.x, a.y, a.state, a.health)
         ] + [round(self.john.stamina, 1), int(self.john.sprinting)])
+
+    def record_perceptions(self):
+        """Record who could see whom, and the gaps, before anyone acts this step."""
+        j, g, t = self.john, self.t800, self.t1000
+        self.perceptions.append([
+            self.step_count,
+            int(j.can_see(t)), int(t.can_see(j)), int(g.can_see(t)),
+            j.distance_to(t), g.distance_to(j),
+        ])
 
     def record_decisions(self):
         """Log each behaviour change with the situation that preceded it."""
@@ -137,3 +153,5 @@ class Simulation:
             self.result = "STALEMATE"
         elif self.step_count >= self.max_steps:
             self.result = "TIME_LIMIT"
+
+    

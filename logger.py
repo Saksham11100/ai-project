@@ -3,7 +3,7 @@ import os
 
 
 def save_run_log(sim, seed, folder="logs"):
-    """Save per-step CSV, decision log CSV and a summary for one run."""
+    """Save per-step, decision, perception CSVs and a summary for one run."""
     os.makedirs(folder, exist_ok=True)
 
     steps_path = os.path.join(folder, f"run_seed{seed}_steps.csv")
@@ -24,6 +24,13 @@ def save_run_log(sim, seed, folder="logs"):
                          "john_t1000_distance", "john_hp", "john_stamina"])
         writer.writerows(sim.decisions)
 
+    perceptions_path = os.path.join(folder, f"run_seed{seed}_perceptions.csv")
+    with open(perceptions_path, "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["step", "john_sees_t1000", "t1000_sees_john",
+                         "t800_sees_t1000", "john_t1000_distance", "t800_john_distance"])
+        writer.writerows(sim.perceptions)
+
     summary_path = os.path.join(folder, f"run_seed{seed}_summary.txt")
     with open(summary_path, "w") as f:
         f.write(f"Seed: {seed}\n")
@@ -39,4 +46,4 @@ def save_run_log(sim, seed, folder="logs"):
         for event in sim.events:
             f.write(f"  {event}\n")
 
-    return steps_path, decisions_path, summary_path
+    return steps_path, decisions_path, perceptions_path, summary_path

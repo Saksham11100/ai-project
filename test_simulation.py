@@ -4,7 +4,7 @@ from pathfinding import bfs_path, weighted_path
 from agents import Agent, JohnConnor, T800, T1000
 from simulation import Simulation
 from main import place_agent
-
+from environment import Environment, WALL, SAFE, HAZARD, MUD, HAZARD_DAMAGE
 
 def reset_config():
     Agent.terrain_aware = False
@@ -215,6 +215,36 @@ class TestSimulation(unittest.TestCase):
         john.prepare_step(sim)
         self.assertTrue(john.sprinting)
 
+    def test_perception_row_recorded_each_step(self):
+        self.sim.step()
+        self.assertEqual(len(self.sim.perceptions), 1)
+        row = self.sim.perceptions[0]
+        self.assertEqual(row[0], 1)      
+        self.assertEqual(row[1], 1)      
+        self.assertEqual(row[4], 4)      
+
+class TestTerrain(unittest.TestCase):
+    def setUp(self):
+        reset_config()
+
+    def test_hazard_damages_agent_standing_on_it(self):
+        env = open_world()
+        env.terrain = {(0, 0): HAZARD}
+        john, t800, t1000 = JohnConnor(0, 0), T800(4, 4), T1000(4, 0)
+        sim = Simulation(env, john, t800, t1000)
+        sim.apply_hazards()
+        self.assertEqual(john.health, 100 - HAZARD_DAMAGE)
+        self.assertEqual(sim.stats["hazard_damage_john"], HAZARD_DAMAGE)
+
+    def test_mud_stuns_agent_after_moving_onto_it(self):
+        env = open_world()
+        env.terrain = {(3, 3): MUD}    
+        john, t800, t1000 = JohnConnor(3, 4), T800(0, 4), T1000(0, 0)
+        sim = Simulation(env, john, t800, t1000)
+        sim.step()
+        self.assertEqual(john.pos, (3, 3))
+        self.assertEqual(john.stunned, 1)
+        self.assertEqual(sim.stats["mud_stuns_john"], 1)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
