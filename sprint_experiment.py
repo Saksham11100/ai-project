@@ -51,8 +51,8 @@ def evaluate(seeds, sprint_speed, stamina_max):
           f"p={sign_test(a_only, c_only):.4f}\n")
 
 
-PHASE = "dev"          
-CONFIG = None          
+PHASE = "final"
+CONFIG = (1.5, 5)        
 
 if __name__ == "__main__":
     if PHASE == "dev":
