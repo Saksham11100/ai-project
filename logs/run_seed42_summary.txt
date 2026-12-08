@@ -17,5 +17,7 @@ Stats:
   hazard_damage_t800: 0
   hazard_damage_t1000: 0
   john_sprint_steps: 8
+  mud_stuns_total: 0
+  mud_stuns_john: 0
 
 Events:
