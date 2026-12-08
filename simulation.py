@@ -18,12 +18,13 @@ class Simulation:
             "t1000_damage_taken": 0,
             "t1000_john_hits": 0,
             "t800_t1000_fights": 0,
-            "first_t1000_sighting": None,    
+            "first_t1000_sighting": None,
             "first_t800_intervention": None,
             "hazard_damage_total": 0,
             "hazard_damage_john": 0,
             "hazard_damage_t800": 0,
             "hazard_damage_t1000": 0,
+            "john_sprint_steps": 0,
         }
         self.last_snapshot = None
         self.stalled_steps = 0
@@ -42,13 +43,14 @@ class Simulation:
         """One step: perceive, decide, act (speed- and terrain-aware), then resolve."""
         self.step_count += 1
         for agent in self.agents:
+            agent.prepare_step(self)
             agent.move_budget += agent.speed
             actions = int(agent.move_budget)
             agent.move_budget -= actions
             for _ in range(actions):
                 if not agent.alive:
                     break
-                if agent.stunned > 0:         
+                if agent.stunned > 0:
                     agent.stunned -= 1
                     continue
                 before = agent.pos

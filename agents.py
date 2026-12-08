@@ -1,8 +1,9 @@
-from pathfinding import bfs_path, weighted_path
 from pathfinding import bfs_path, weighted_path, distance_map
 
+
 class Agent:
-    terrain_aware = False     
+    terrain_aware = False
+
     def __init__(self, name, x, y, health, symbol):
         self.name = name
         self.x = x
@@ -15,7 +16,7 @@ class Agent:
         self.vision_range = 5
         self.speed = 1.0
         self.move_budget = 0.0
-        self.stunned = 0          
+        self.stunned = 0
 
     @property
     def pos(self):
@@ -39,6 +40,10 @@ class Agent:
         """Perception: another agent is visible if within vision range."""
         return other.alive and self.distance_to(other) <= self.vision_range
 
+    def prepare_step(self, world):
+        """Hook called at the start of each step, before movement budgets are set."""
+        pass
+
     def step_towards(self, env, target_pos, blocked):
         """One step towards a target. Terrain-aware agents use cost-weighted
         paths; otherwise plain BFS. Never moves into an occupied cell."""
@@ -54,16 +59,44 @@ class Agent:
     def update(self, env, world):
         raise NotImplementedError
 
+
 class JohnConnor(Agent):
     smart_flee = False
     w_threat = 2.0
     w_safe = 1.0
     w_dead_end = 8
     w_guard = 0.5
+    sprint_policy = "none"      
+    sprint_speed = 2.0
+    stamina_max = 10.0
+    sprint_cost = 1.0
+    stamina_recovery = 0.5
+    sprint_close_range = 3
+
     def __init__(self, x, y):
         super().__init__("John Connor", x, y, health=100, symbol="J")
-        self.state = "MOVE_TO_SAFE"     
+        self.state = "MOVE_TO_SAFE"
         self.vision_range = 5
+        self.stamina = JohnConnor.stamina_max
+        self.sprinting = False
+
+    def prepare_step(self, world):
+        """Decide whether to sprint this step, trading stamina for speed."""
+        self.sprinting = False
+        self.speed = 1.0
+        if JohnConnor.sprint_policy == "none":
+            return
+        threatened = self.can_see(world.t1000)
+        if JohnConnor.sprint_policy == "close":
+            threatened = threatened and self.distance_to(world.t1000) <= JohnConnor.sprint_close_range
+        if threatened and self.stamina >= JohnConnor.sprint_cost:
+            self.sprinting = True
+            self.speed = JohnConnor.sprint_speed
+            self.stamina -= JohnConnor.sprint_cost
+            world.stats["john_sprint_steps"] += 1
+        else:
+            self.stamina = min(JohnConnor.stamina_max,
+                               self.stamina + JohnConnor.stamina_recovery)
 
     def update(self, env, world):
         blocked = world.other_positions(self)
@@ -81,10 +114,6 @@ class JohnConnor(Agent):
         else:
             self.state = "MOVE_TO_SAFE"
             self.step_towards(env, env.safe_zone, blocked)
-
-    def _flee(self, env, threat, blocked):
-        """Evade: choose the neighbouring cell furthest from the threat."""
-        options = [self.pos] + [n for n in env.neighbours(*self.pos) if n not in blocked]
 
     def _flee(self, env, threat, blocked):
         """Original flee: choose the neighbouring cell furthest from the threat."""
@@ -124,10 +153,11 @@ class JohnConnor(Agent):
         if best != self.pos:
             self.move_to(*best)
 
+
 class T800(Agent):
     def __init__(self, x, y):
         super().__init__("T-800", x, y, health=150, symbol="G")
-        self.state = "FOLLOW_JOHN"       
+        self.state = "FOLLOW_JOHN"
         self.vision_range = 7
         self.damage = 15
 
@@ -136,11 +166,11 @@ class T800(Agent):
         john, t1000 = world.john, world.t1000
 
         if self.can_see(t1000) or john.can_see(t1000):
-            # Threat detected: choose an interception point instead of tail-chasing
+        
             self.state = "INTERCEPT"
             target = self._interception_point(env, john, t1000)
             if target == self.pos:
-                self.state = "PROTECT"      # already blocking, hold position
+                self.state = "PROTECT"    
             else:
                 self.step_towards(env, target, blocked)
         elif self.distance_to(john) > 2:
@@ -164,11 +194,12 @@ class T800(Agent):
                 return cell
         return john.pos
 
+
 class T1000(Agent):
     def __init__(self, x, y):
         super().__init__("T-1000", x, y, health=200, symbol="T")
         self.speed = 1.25
-        self.state = "SEARCH"            
+        self.state = "SEARCH"
         self.vision_range = 8
         self.damage = 20
         self.last_seen_john = None
@@ -198,6 +229,6 @@ class T1000(Agent):
                     self.move_to(*env.rng.choice(options))
 
     def _break_through(self, env, john, blocked):
-        path = bfs_path(env, self.pos, john.pos)    
+        path = bfs_path(env, self.pos, john.pos)
         if path and path[0] not in blocked:
-            self.move_to(*path[0])                   
+            self.move_to(*path[0])
