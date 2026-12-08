@@ -67,7 +67,7 @@ def evaluate(seeds):
     compare(rows, "T2 terrain, avoided", "T1 terrain, ignored")
 
 
-PHASE = "dev"     
+PHASE = "final"     
 
 if __name__ == "__main__":
     if PHASE == "dev":
