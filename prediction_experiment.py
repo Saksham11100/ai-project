@@ -62,7 +62,7 @@ def evaluate(seeds):
           f"p={sign_test(w, p_only):.4f}")
 
 
-PHASE = "dev"      
+PHASE = "final"      
 
 if __name__ == "__main__":
     if PHASE == "dev":
