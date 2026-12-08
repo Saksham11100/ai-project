@@ -1,12 +1,21 @@
 Seed: 42
-Result: JOHN_ELIMINATED after 24 steps
-John Connor: hp=0, steps_taken=24
-T-800: hp=150, steps_taken=22
-T-1000: hp=200, steps_taken=29
+Result: JOHN_SAFE after 26 steps
+John Connor: hp=100, steps_taken=29
+T-800: hp=150, steps_taken=24
+T-1000: hp=200, steps_taken=32
+
+Stats:
+  john_damage_taken: 0
+  t800_damage_taken: 0
+  t1000_damage_taken: 0
+  t1000_john_hits: 0
+  t800_t1000_fights: 0
+  first_t1000_sighting: 1
+  first_t800_intervention: None
+  hazard_damage_total: 0
+  hazard_damage_john: 0
+  hazard_damage_t800: 0
+  hazard_damage_t1000: 0
+  john_sprint_steps: 8
 
 Events:
-  Step 20: T-1000 hits John (-20), John health 80
-  Step 21: T-1000 hits John (-20), John health 60
-  Step 22: T-1000 hits John (-20), John health 40
-  Step 23: T-1000 hits John (-20), John health 20
-  Step 24: T-1000 hits John (-20), John health 0
