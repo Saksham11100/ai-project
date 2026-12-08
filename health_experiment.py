@@ -61,8 +61,8 @@ def evaluate(seeds, wounded_hp):
     return a - c
 
 
-PHASE = "dev"        
-CHOSEN = None        
+PHASE = "final"
+CHOSEN = 60        
 
 if __name__ == "__main__":
     if PHASE == "dev":
