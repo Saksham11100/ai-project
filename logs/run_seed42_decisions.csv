@@ -1,0 +1,6 @@
+step,agent,from_state,to_state,john_t1000_distance,john_hp,john_stamina
+1,T-800,FOLLOW_JOHN,PROTECT,6,100,5
+1,T-1000,SEARCH,PURSUE,6,100,5
+3,T-800,PROTECT,INTERCEPT,6,100,5
+5,John Connor,MOVE_TO_SAFE,FLEE,5,100,5
+26,John Connor,FLEE,SAFE,3,100,0.0
