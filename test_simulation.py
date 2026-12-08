@@ -194,6 +194,27 @@ class TestSimulation(unittest.TestCase):
             positions = [a.pos for a in sim.agents if a.alive]
             self.assertEqual(len(positions), len(set(positions)))
 
+    def test_adaptive_sprints_at_long_range_only_when_wounded(self):
+        env = open_world()
+        JohnConnor.sprint_policy = "adaptive"
+        JohnConnor.wounded_hp = 80
+        john, t800, t1000 = JohnConnor(0, 0), T800(0, 2), T1000(4, 0)   # distance 4
+        sim = Simulation(env, john, t800, t1000)
+        john.prepare_step(sim)
+        self.assertFalse(john.sprinting)            # healthy: conserves stamina
+        john.health = 60
+        john.prepare_step(sim)
+        self.assertTrue(john.sprinting)             # wounded: spends it
+
+    def test_adaptive_still_sprints_when_close_and_healthy(self):
+        env = open_world()
+        JohnConnor.sprint_policy = "adaptive"
+        JohnConnor.wounded_hp = 80
+        john, t800, t1000 = JohnConnor(0, 0), T800(0, 2), T1000(2, 0)   # distance 2
+        sim = Simulation(env, john, t800, t1000)
+        john.prepare_step(sim)
+        self.assertTrue(john.sprinting)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

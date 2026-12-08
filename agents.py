@@ -72,6 +72,7 @@ class JohnConnor(Agent):
     sprint_cost = 1.0
     stamina_recovery = 0.5
     sprint_close_range = 3
+    wounded_hp = 80              
 
     def __init__(self, x, y):
         super().__init__("John Connor", x, y, health=100, symbol="J")
@@ -84,16 +85,26 @@ class JohnConnor(Agent):
         """Decide whether to sprint this step, trading stamina for speed."""
         self.sprinting = False
         self.speed = 1.0
-        if JohnConnor.sprint_policy == "none":
+        policy = JohnConnor.sprint_policy
+        if policy == "none":
             return
-        threatened = self.can_see(world.t1000)
-        if JohnConnor.sprint_policy == "close":
-            threatened = threatened and self.distance_to(world.t1000) <= JohnConnor.sprint_close_range
+        seen = self.can_see(world.t1000)
+        close = seen and self.distance_to(world.t1000) <= JohnConnor.sprint_close_range
+        wounded = self.health <= JohnConnor.wounded_hp
+        if policy == "always":
+            threatened = seen
+        elif policy == "close":
+            threatened = close
+        else:                                    # "adaptive"
+            threatened = close or (seen and wounded)
         if threatened and self.stamina >= JohnConnor.sprint_cost:
             self.sprinting = True
             self.speed = JohnConnor.sprint_speed
             self.stamina -= JohnConnor.sprint_cost
             world.stats["john_sprint_steps"] += 1
+            if policy == "adaptive" and wounded and not close:
+                world.stats["john_wounded_sprints"] = (
+                    world.stats.get("john_wounded_sprints", 0) + 1)
         else:
             self.stamina = min(JohnConnor.stamina_max,
                                self.stamina + JohnConnor.stamina_recovery)
